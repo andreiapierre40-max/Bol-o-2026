@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avaliação Institucional 1º Semestre - 2026 — EE Maya Alice Ekman</title>
+<title>Avaliação Institucional Final 2026 — EE Maya Alice Ekman</title>
 <style>
   :root{
     --navy:#1F3864;
@@ -167,6 +167,14 @@
   .av-comment-card{background:var(--paper);border-left:3px solid var(--gold);padding:8px 12px;margin-bottom:8px;border-radius:0 3px 3px 0;color:var(--ink);}
   .av-empty{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink-soft);font-size:13px;text-align:center;padding:30px 0;}
   .av-empty-inline{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink-soft);font-size:12px;font-style:italic;}
+  .av-choice{font-family:"Helvetica Neue",Arial,sans-serif;margin:8px 0 12px;padding:8px;border:1px solid transparent;border-radius:4px;}
+  .av-choice.av-invalid{border-color:var(--warn);background:#FBEFEB;}
+  .av-choice-name{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+  .av-opts{display:flex;flex-wrap:wrap;gap:7px;}
+  .av-opt{font:inherit;font-size:13px;min-height:38px;padding:7px 13px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);cursor:pointer;}
+  .av-opt[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .av-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .av-tally{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--ink);margin-bottom:8px;}
 </style>
 </head>
 <body>
@@ -182,55 +190,84 @@
   const MIN_CHARS = 50; // aproximadamente uma linha e meia de texto
 
   const BLOCKS = [
-    { id:'b1', numeral:'I', title:'Infraestrutura', questions:[
-      'Como você avalia as instalações físicas da escola (salas de aula, banheiros, áreas comuns)?',
-      'Existe alguma necessidade urgente de manutenção ou reparo nas instalações?',
+    { id:'b1', title:'Infraestrutura e Adaptações dos Espaços', questions:[
+      { q:'Neste ano, alguns espaços da escola foram adaptados. Como ficou cada um deles depois das mudanças?',
+        itens:['Sala dos professores','Refeitório','Espaço do Atendimento Educacional Especializado (AEE)','Sala de reforço'],
+        opcoes:['Melhorou muito','Melhorou em parte','Não mudou','Piorou','Não utilizo'] },
+      'De que forma essas adaptações ajudaram ou dificultaram o seu trabalho e o atendimento aos estudantes? O que ainda precisa ser ajustado?',
+      'Qual deve ser a prioridade de manutenção, acessibilidade ou melhoria das instalações para 2027?',
     ]},
-    { id:'b2', numeral:'II', title:'Recursos Pedagógicos', questions:[
-      'Os recursos pedagógicos disponíveis atendem às necessidades dos professores e alunos?',
-      'Há alguma sugestão para melhorar os recursos pedagógicos na escola?',
+    { id:'b2', title:'Recursos Pedagógicos e Tecnológicos', questions:[
+      'Os recursos pedagógicos e tecnológicos (computadores, tablets, impressões, materiais) atenderam às necessidades das aulas ao longo do ano? Comente.',
+      'Quais recursos devem ser prioridade para 2027?',
     ]},
-    { id:'b3', numeral:'III', title:'Relacionamento Interpessoal', questions:[
-      'Como você avalia o relacionamento interpessoal entre os funcionários da escola?',
-      'Descreva brevemente sobre seu ponto de vista e sugestões de melhoria.',
+    { id:'b3', title:'Plataforma de Ocorrências', questions:[
+      { q:'Com que frequência você utilizou a plataforma de ocorrências?', opcoes:['Sempre que necessário','Algumas vezes','Raramente','Não utilizei'] },
+      'De que forma a plataforma contribuiu, ou não, para o andamento do trabalho na escola? Considere o registro, o encaminhamento e o acompanhamento dos estudantes.',
+      'Que dificuldades você encontrou no uso da plataforma e o que deve ser melhorado para 2027?',
     ]},
-    { id:'b4', numeral:'IV', title:'Formação Continuada', questions:[
-      'Você acredita que a escola oferece oportunidades suficientes de formação continuada?',
-      'Quais áreas de formação você considera mais relevantes para o corpo docente?',
+    { id:'b4', title:'Novo Regimento Escolar e Atendimento Disciplinar', questions:[
+      { q:'Quanto você conhece as mudanças trazidas pelo novo Regimento Escolar?', opcoes:['Conheço bem','Conheço em parte','Conheço pouco','Não conheço'] },
+      'O novo Regimento alterou o atendimento dos problemas disciplinares. De que forma isso tem ocorrido na prática, desde a ocorrência até o encaminhamento e o retorno ao professor?',
+      { q:'Desde o novo Regimento, os problemas disciplinares na escola:', opcoes:['Diminuíram','Continuaram iguais','Aumentaram','Não sei avaliar'] },
+      'O que deve ser mantido, ajustado ou mais bem divulgado no atendimento disciplinar para 2027?',
     ]},
-    { id:'b5', numeral:'V', title:'Limpeza e Organização', questions:[
-      'Como você avalia os padrões de limpeza na escola?',
-      'Como você avalia a organização dos espaços na escola?',
-      'Existe alguma área que precisa de melhorias em termos de organização?',
+    { id:'b5', title:'Aprendizagem e Inclusão', questions:[
+      'Como você avalia a contribuição do reforço para a aprendizagem dos estudantes neste ano?',
+      'Como você avalia o atendimento aos estudantes da Educação Especial e a articulação entre professores, AEE e profissionais de apoio?',
     ]},
-    { id:'b6', numeral:'VI', title:'Gestão Escolar: Tomada de Decisões', questions:[
-      'Como você percebe o processo de tomada de decisões na escola? A gestão compartilha as demandas e responsabilidades?',
-      'A comunicação entre gestão e corpo docente é eficaz? Por quê?',
-      'Existe alguma melhoria que precise ser feita em relação à gestão escolar? Comente.',
+    { id:'b6', title:'Tutoria e Pedagogia da Presença: Autoanálise', questions:[
+      { q:'Pense na sua prática como tutor(a) neste ano. Com que frequência você:',
+        itens:['Esteve próximo e disponível para os tutorados, também fora da sala de aula','Ouviu os estudantes e acompanhou suas dificuldades e seus projetos de vida','Acompanhou a frequência e o rendimento dos tutorados e conversou com eles sobre isso','Registrou os atendimentos de tutoria'],
+        opcoes:['Sempre','Quase sempre','Às vezes','Raramente','Não atuei como tutor(a)'] },
+      'A Pedagogia da Presença é um dos princípios do Programa Ensino Integral (PEI). De que forma ela esteve presente no seu trabalho neste ano? Cite uma situação, sem identificar o estudante.',
+      'Ao refletir sobre o trabalho que você realizou na tutoria, o que deu certo e o que você pretende fazer de forma diferente em 2027? Se não atuou como tutor(a), reflita sobre a sua proximidade com os estudantes.',
     ]},
-    { id:'b7', numeral:'VII', title:'Direção Escolar', questions:[
-      'Descreva como você avalia a atuação da Direção da Unidade Escolar.',
-      'Descreva brevemente seu ponto de vista e sugestões de melhoria na direção.',
+    { id:'b7', title:'Ações e Eventos do Ano', questions:[
+      { q:'Como você avalia cada uma destas ações realizadas na escola em 2026?',
+        itens:['Culminância das Eletivas','Clubes Juvenis','Evento da Consciência Negra','Premiação dos medalhistas','Dinâmica da Reunião de Pais','Confraternização do 9º ano'],
+        opcoes:['Muito boa','Boa','Precisa melhorar','Não participei'] },
+      'De que forma essas ações contribuíram, ou não, para a aprendizagem, a participação e a convivência dos estudantes?',
+      'O que deve ser mantido ou mudado na organização dessas ações em 2027 (planejamento, divisão de tarefas, tempo, espaço)? Há outra ação que você gostaria de propor?',
     ]},
-    { id:'b8', numeral:'VIII', title:'Vice-Direção Escolar', questions:[
-      'Descreva como você avalia a atuação da Vice-Direção da Unidade Escolar.',
-      'Descreva brevemente seu ponto de vista e sugestões de melhoria na vice-direção.',
+    { id:'b8', title:'Meu Envolvimento nas Ações da Escola: Autoavaliação', questions:[
+      { q:'Como foi o seu envolvimento nas ações e nos eventos da escola neste ano, em cada etapa?',
+        itens:['Planejamento','Preparação e organização','Participação no dia do evento','Incentivo e orientação aos estudantes'],
+        opcoes:['Participei ativamente','Participei em parte','Participei pouco','Não participei'] },
+      'Como você avalia o seu envolvimento nas ações da escola? O que facilitou ou dificultou a sua participação?',
+      'De que forma você pretende contribuir com as ações da escola em 2027?',
     ]},
-    { id:'b9', numeral:'IX', title:'Coordenação Pedagógica', questions:[
-      'Descreva como você avalia a atuação da Coordenação Pedagógica da Unidade Escolar.',
-      'Descreva brevemente seu ponto de vista e sugestões de melhoria na coordenação.',
+    { id:'b9', title:'Formação e Planejamento Coletivo', questions:[
+      'As formações e os momentos de planejamento coletivo do ano contribuíram para a sua prática? O tempo destinado a eles foi suficiente?',
+      'Quais temas de formação devem ser prioridade para 2027?',
     ]},
-    { id:'b10', numeral:'X', title:'Gerente de Organização Escolar (GOE)', questions:[
-      'Como você avalia o atendimento às demandas da Vida Funcional?',
-      'Descreva brevemente seu ponto de vista e sugestões de melhoria nas demandas da Secretaria.',
+    { id:'b10', title:'Convivência entre a Equipe', questions:[
+      'Como você avalia o relacionamento e a colaboração entre os profissionais da escola neste ano? O que pode fortalecê-los?',
     ]},
-    { id:'b11', numeral:'XI', title:'Avaliação Global do Semestre', questions:[
-      'Quais foram os maiores desafios enfrentados ao longo do semestre?',
-      'Como esses desafios foram abordados pela escola?',
-      'Quais foram os pontos positivos e sucessos do semestre?',
-      'Quais são suas principais sugestões para melhorar o funcionamento geral da escola no próximo semestre?',
+    { id:'b11', title:'Limpeza e Organização', questions:[
+      'Como você avalia a limpeza e a organização dos espaços da escola? Quais áreas precisam de mais atenção?',
     ]},
-  ];
+    { id:'b12', title:'Gestão Escolar: Decisões e Comunicação', questions:[
+      'Como você percebe a tomada de decisões na escola? As demandas e responsabilidades são compartilhadas?',
+      'A comunicação e a escuta entre a gestão e a equipe foram eficazes neste ano? O que pode melhorar?',
+    ]},
+    { id:'b13', title:'Atuação da Equipe Gestora e da Secretaria', questions:[
+      'Direção: o que funcionou bem neste ano e o que pode melhorar?',
+      'Vice-Direção: o que funcionou bem neste ano e o que pode melhorar?',
+      'Coordenação Pedagógica: o que funcionou bem neste ano e o que pode melhorar?',
+      'Gerente de Organização Escolar (GOE) e Secretaria: como foi o atendimento às demandas da vida funcional e o que pode melhorar?',
+    ]},
+    { id:'b14', title:'Balanço de 2026 e Prioridades para 2027', questions:[
+      'Na avaliação do 1º semestre, a equipe apontou como desafios a indisciplina, a comunicação interna, o tempo de planejamento e a falta de recursos. O que avançou desde então e o que continua pendente?',
+      'Quais foram as principais conquistas da escola em 2026?',
+      'Quais são as suas principais sugestões para o início do ano letivo de 2027?',
+    ]},
+    { id:'b15', title:'Minha Trajetória na Escola',
+      nota:'Esta seção é opcional. O objetivo é conhecer o que a equipe valoriza e o que a escola pode melhorar. A resposta não representa pedido nem intenção de mudança de unidade. Se possível, fale de situações e condições de trabalho, sem citar nomes.', questions:[
+      { opcional:true, q:'O que há de positivo na escola que motiva você a permanecer aqui?' },
+      { opcional:true, q:'Caso houvesse possibilidade ou necessidade de mudar de unidade escolar, que aspectos a melhorar pesariam na sua decisão?' },
+    ]},
+  ].map((b,i)=>({...b, numeral:['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][i]}));
   const TOTAL_STEPS = BLOCKS.length;
 
   const BLOCK_COLORS = ['#B0472E','#B7862C','#3F7D4A','#1F3864','#D3684A','#3F7D4A','#B7862C','#1F3864','#B0472E','#3F7D4A','#B7862C'];
@@ -257,11 +294,29 @@
   const shell = document.getElementById('av-shell');
 
   function qKey(blockId, idx){ return blockId + '_' + idx; }
+  // Pergunta de marcar: objeto com opcoes (e itens, quando avalia mais de uma coisa)
+  function choiceRows(q, key){ return (q.itens || ['']).map((nome,i)=>({nome, key: key+'_'+i})); }
+  function allFields(){
+    return BLOCKS.flatMap(b=>b.questions.flatMap((q,idx)=>{
+      const key = qKey(b.id, idx);
+      return q.opcoes ? choiceRows(q,key).map(c=>({key:c.key, label:q.q+(c.nome?' ['+c.nome+']':'')})) : [{key, label:q.q || q}];
+    }));
+  }
 
   function validateCurrentBlock(block){
     let firstInvalid = null;
     block.questions.forEach((q, idx) => {
       const key = qKey(block.id, idx);
+      if (q.opcoes){
+        choiceRows(q,key).forEach(c=>{
+          const box = shell.querySelector('.av-choice[data-key="'+c.key+'"]');
+          const falta = !state.respostas[c.key];
+          box.classList.toggle('av-invalid', falta);
+          if (falta && !firstInvalid) firstInvalid = box;
+        });
+        return;
+      }
+      if (q.opcional) return;
       const len = (state.respostas[key] || '').trim().length;
       const textarea = shell.querySelector('textarea[data-key="'+key+'"]');
       if (len < MIN_CHARS){
@@ -273,7 +328,7 @@
     });
     if (firstInvalid){
       firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
-      firstInvalid.focus();
+      (firstInvalid.querySelector('button') || firstInvalid).focus({preventScroll:true});
       return false;
     }
     return true;
@@ -301,14 +356,14 @@
 
     const idBox = state.step===0 ? `
       <div class="av-id-box">
-        <div class="av-comment-label">Nome completo (obrigatório) — usado apenas para evitar respostas duplicadas</div>
+        <div class="av-comment-label">Nome completo (obrigatório) — evita respostas duplicadas e fica visível para a equipe gestora junto das respostas</div>
         <input type="text" class="av-comment" id="av-id-input" style="min-height:auto;padding:10px 13px;" placeholder="Digite seu nome completo" value="${escapeHtml(state.identificacao)}" />
         <div class="av-error" id="av-id-error" style="display:none;color:var(--warn);font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;margin-top:6px;">Preencha seu nome para continuar.</div>
       </div>` : '';
 
     const intro = state.step===0 ? `
       <div class="av-intro">
-        <strong>Prezados(as),</strong> a avaliação institucional é uma ferramenta fundamental para assegurar a qualidade do ensino e o fortalecimento da gestão escolar. Por meio dela é possível:
+        <strong>Prezados(as),</strong> a avaliação institucional de encerramento do ano retoma o que a equipe apontou no 1º semestre e ajuda a planejar 2027. Considere todo o ano letivo ao responder. Por meio dela é possível:
         <ul>
           <li>Identificar potencialidades e oportunidades de melhoria;</li>
           <li>Subsidiar decisões pedagógicas e administrativas;</li>
@@ -318,6 +373,19 @@
 
     const questionsHtml = block.questions.map((q, idx) => {
       const key = qKey(block.id, idx);
+      if (q.opcoes) return `
+      <div class="av-item">
+        <div class="av-item-text">${q.q}</div>
+        ${choiceRows(q,key).map(c=>`<div class="av-choice" data-key="${c.key}" role="group" aria-label="${c.nome || q.q}">
+          ${c.nome ? `<div class="av-choice-name">${c.nome}</div>` : ''}
+          <div class="av-opts">${q.opcoes.map(o=>`<button type="button" class="av-opt" data-val="${o}" aria-pressed="${state.respostas[c.key]===o}">${o}</button>`).join('')}</div>
+        </div>`).join('')}
+      </div>`;
+      if (q.opcional) return `
+      <div class="av-item">
+        <div class="av-item-text">${q.q}</div>
+        <textarea class="av-comment" data-key="${key}" aria-label="${q.q}" placeholder="Resposta opcional">${escapeHtml(state.respostas[key] || '')}</textarea>
+      </div>`;
       const len = (state.respostas[key] || '').trim().length;
       const cls = len >= MIN_CHARS ? 'ok' : 'low';
       return `
@@ -331,7 +399,7 @@
     shell.innerHTML = `
       ${state.step===0 ? renderHero() : ''}
       <div class="av-eyebrow">EE Maya Alice Ekman</div>
-      <div class="av-title">Avaliação Institucional <span class="av-title-accent">1º Semestre - 2026</span></div>
+      <div class="av-title">Avaliação Institucional <span class="av-title-accent">Final 2026</span></div>
       <div class="av-sub">identificação obrigatória, uso restrito à equipe gestora</div>
       ${renderProgress()}
       <div class="av-card" style="--block-color:${blockColor(state.step)}">
@@ -339,6 +407,7 @@
         ${intro}
         <div class="av-block-title"><span class="av-block-num">${block.numeral}</span> ${block.title}</div>
         <div class="av-block-hint">Responda com suas próprias palavras — não há certo ou errado.</div>
+        ${block.nota ? `<div class="av-intro">${block.nota}</div>` : ''}
         ${questionsHtml}
         <div class="av-nav">
           <button class="av-btn av-btn-ghost" id="av-back" ${state.step===0?'disabled':''}>Voltar</button>
@@ -360,6 +429,15 @@
           counter.classList.toggle('low', len < MIN_CHARS);
         }
         if (len >= MIN_CHARS) e.target.classList.remove('av-invalid');
+      });
+    });
+    shell.querySelectorAll('.av-choice').forEach(box=>{
+      box.addEventListener('click', e=>{
+        const b = e.target.closest('.av-opt');
+        if (!b) return;
+        state.respostas[box.dataset.key] = b.dataset.val;
+        box.querySelectorAll('.av-opt').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+        box.classList.remove('av-invalid');
       });
     });
     const idInput = document.getElementById('av-id-input');
@@ -387,7 +465,7 @@
           shell.innerHTML = `
             ${renderHero()}
             <div class="av-eyebrow">EE Maya Alice Ekman</div>
-            <div class="av-title">Avaliação Institucional <span class="av-title-accent">1º Semestre - 2026</span></div>
+            <div class="av-title">Avaliação Institucional <span class="av-title-accent">Final 2026</span></div>
             <div class="av-card av-done" style="--block-color:var(--warn)">
               <div class="av-done-mark" style="background:var(--warn);">!</div>
               <h2>Este nome já respondeu a avaliação</h2>
@@ -425,11 +503,11 @@
     shell.innerHTML = `
       ${renderHero()}
       <div class="av-eyebrow">EE Maya Alice Ekman</div>
-      <div class="av-title">Avaliação Institucional <span class="av-title-accent">1º Semestre - 2026</span></div>
+      <div class="av-title">Avaliação Institucional <span class="av-title-accent">Final 2026</span></div>
       <div class="av-card av-done" style="--block-color:var(--leaf)">
         <div class="av-done-mark">✓</div>
         <h2>Resposta enviada. Obrigada!</h2>
-        <p>Sua avaliação foi registrada e vai contribuir para o planejamento do próximo semestre.</p>
+        <p>Sua avaliação foi registrada e vai contribuir para o planejamento de 2027.</p>
       </div>
       <div class="av-footer-link"><button id="av-admin-link">Sou da equipe gestora — ver resultados</button></div>
     `;
@@ -443,7 +521,7 @@
       ts: Date.now(),
     };
     try{
-      const r = await fetch(FB_URL + '/avaliacao2026/respostas.json', {
+      const r = await fetch(FB_URL + '/avaliacao2026/respostas_final.json', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify(record),
@@ -488,7 +566,7 @@
 
   async function loadAllResponses(){
     try{
-      const r = await fetch(FB_URL + '/avaliacao2026/respostas.json');
+      const r = await fetch(FB_URL + '/avaliacao2026/respostas_final.json');
       if (!r.ok) return [];
       const data = await r.json();
       if (!data) return [];
@@ -518,7 +596,7 @@
     let html = `
       <div class="av-eyebrow">EE Maya Alice Ekman</div>
       <div class="av-title">Resultados — Avaliação Institucional</div>
-      <div class="av-sub">1º semestre de 2026</div>
+      <div class="av-sub">Encerramento do ano letivo de 2026</div>
       <div class="av-results-head">
         <span class="av-count-pill">${responses.length} resposta${responses.length===1?'':'s'}</span>
         <button class="av-btn av-btn-ghost" id="av-export">Exportar CSV</button>
@@ -534,10 +612,15 @@
           <div class="av-res-block-title">${block.numeral} — ${block.title}</div>`;
         block.questions.forEach((q, idx)=>{
           const key = qKey(block.id, idx);
+          if (q.opcoes){
+            html += `<div class="av-res-q"><div class="av-res-q-text">${q.q}</div>` + choiceRows(q,key).map(c=>
+              `<div class="av-tally">${c.nome ? `<b>${c.nome}</b><br>` : ''}${q.opcoes.map(o=>`${o}: <b>${responses.filter(r=>r.respostas && r.respostas[c.key]===o).length}</b>`).join(' &nbsp;·&nbsp; ')}</div>`).join('') + `</div>`;
+            return;
+          }
           const answers = responses.filter(r=>r.respostas && r.respostas[key] && r.respostas[key].trim());
           html += `
             <div class="av-res-q">
-              <div class="av-res-q-text">${q}</div>
+              <div class="av-res-q-text">${q.q || q}</div>
               <div class="av-comments-list">
                 ${answers.length ? answers.map(r=>`<div class="av-comment-card">${idTag(r)}${escapeHtml(r.respostas[key])}</div>`).join('') : '<div class="av-empty-inline">Sem respostas.</div>'}
               </div>
@@ -560,20 +643,21 @@
   }
 
   function exportCsv(responses){
-    const allKeys = BLOCKS.flatMap(b=>b.questions.map((_,idx)=>qKey(b.id, idx)));
-    const header = ['ts', 'identificacao', ...allKeys];
+    const fields = allFields();
+    const header = ['ts', 'identificacao', ...fields.map(f=>f.key)];
+    const titulos = ['Data e hora', 'Nome', ...fields.map(f=>f.label)].map(t=>'"'+t.replace(/"/g,'""')+'"');
     const rows = responses.map(r=>{
       return header.map(h=>{
-        if (h==='ts') return new Date(r.ts).toLocaleString('pt-BR');
+        if (h==='ts') return '"'+new Date(r.ts).toLocaleString('pt-BR')+'"';
         if (h==='identificacao') return '"'+String(r.identificacao||'').replace(/"/g,'""')+'"';
         return '"'+String((r.respostas && r.respostas[h]) || '').replace(/"/g,'""')+'"';
       }).join(',');
     });
-    const csv = [header.join(','), ...rows].join('\\n');
-    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const csv = [titulos.join(','), ...rows].join('\r\n');
+    const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'avaliacao_institucional_1sem2026.csv';
+    a.href = url; a.download = 'avaliacao_institucional_final2026.csv';
     a.click();
     URL.revokeObjectURL(url);
   }
