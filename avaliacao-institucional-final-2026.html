@@ -263,9 +263,9 @@
       'Quais são as suas principais sugestões para o início do ano letivo de 2027?',
     ]},
     { id:'b15', title:'Minha Trajetória na Escola',
-      nota:'Esta seção é opcional. O objetivo é conhecer o que a equipe valoriza e o que a escola pode melhorar. A resposta não representa pedido nem intenção de mudança de unidade. Se possível, fale de situações e condições de trabalho, sem citar nomes.', questions:[
-      { opcional:true, q:'O que há de positivo na escola que motiva você a permanecer aqui?' },
-      { opcional:true, q:'Caso houvesse possibilidade ou necessidade de mudar de unidade escolar, que aspectos a melhorar pesariam na sua decisão?' },
+      nota:'O objetivo desta seção é conhecer o que a equipe valoriza e o que a escola pode melhorar. A resposta não representa pedido nem intenção de mudança de unidade. Se possível, fale de situações e condições de trabalho, sem citar nomes. Se nada pesaria na sua decisão, basta escrever isso.', questions:[
+      'O que há de positivo na escola que motiva você a permanecer aqui?',
+      'Caso houvesse possibilidade ou necessidade de mudar de unidade escolar, que aspectos a melhorar pesariam na sua decisão?',
     ]},
   ].map((b,i)=>({...b, numeral:['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][i]}));
   const TOTAL_STEPS = BLOCKS.length;
